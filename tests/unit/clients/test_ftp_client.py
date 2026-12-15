@@ -2,8 +2,12 @@ import collections
 import ftplib
 import io
 import stat
+import typing
 
 import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import dsa, ec, ed25519, rsa
+from paramiko import ECDSAKey, Ed25519Key, RSAKey
 
 from tentaclio import URL
 from tentaclio.clients import exceptions, ftp_client
@@ -152,6 +156,25 @@ class TestFTPClient:
         assert entries[0].is_dir
 
 
+def _generate_key(kind: str):
+    if kind == "rsa":
+        return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    if kind == "ecdsa":
+        return ec.generate_private_key(ec.SECP256R1())
+    return ed25519.Ed25519PrivateKey.generate()
+
+
+PEM = serialization.PrivateFormat.TraditionalOpenSSL
+OPENSSH = serialization.PrivateFormat.OpenSSH
+KEY_CASES = [
+    ("rsa", PEM, RSAKey),
+    ("rsa", OPENSSH, RSAKey),
+    ("ecdsa", PEM, ECDSAKey),
+    ("ecdsa", OPENSSH, ECDSAKey),
+    ("ed25519", OPENSSH, Ed25519Key),
+]
+
+
 class TestSFTPClient:
     @pytest.mark.parametrize("url", ["file:///test.file", "ftp://:@localhost", "s3://:@s3"])
     def test_invalid_scheme(self, url):
@@ -164,15 +187,37 @@ class TestSFTPClient:
             with pytest.raises(exceptions.FTPError):
                 client.get(io.StringIO(), file_path=path)
 
-    @pytest.mark.parametrize("header", ["DSA", "BOGUS"])
-    def test_unsupported_private_key_type(self, header, tmp_path, mocked_sftp_conn):
+    def test_unsupported_private_key_type(self, tmp_path, mocked_sftp_conn):
         key_file = tmp_path / "key"
-        key_file.write_text(f"-----BEGIN {header} PRIVATE KEY-----\nabc\n")
+        key_file.write_bytes(
+            dsa.generate_private_key(key_size=2048).private_bytes(
+                serialization.Encoding.PEM, PEM, serialization.NoEncryption()
+            )
+        )
         client = ftp_client.SFTPClient(
             "sftp://user@localhost/myfile.txt", private_key_path=str(key_file)
         )
         with pytest.raises(exceptions.FTPError, match="Unsupported private key type"):
             client._get_private_key()
+
+    @pytest.mark.parametrize("password", [None, "secret"])
+    @pytest.mark.parametrize("kind,fmt,expected", KEY_CASES)
+    def test_get_private_key(self, kind, fmt, expected, password, tmp_path, mocked_sftp_conn):
+        encryption: typing.Any = (
+            serialization.BestAvailableEncryption(password.encode())
+            if password
+            else serialization.NoEncryption()
+        )
+        key_file = tmp_path / "key"
+        key_file.write_bytes(
+            _generate_key(kind).private_bytes(serialization.Encoding.PEM, fmt, encryption)
+        )
+        client = ftp_client.SFTPClient(
+            "sftp://user@localhost/myfile.txt",
+            private_key_path=str(key_file),
+            private_key_password=password,
+        )
+        assert isinstance(client._get_private_key(), expected)
 
     def test_get(self, mocked_sftp_conn):
         expected = bytes("hello", "utf-8")
