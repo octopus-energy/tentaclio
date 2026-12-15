@@ -7,7 +7,7 @@ import os
 import stat
 from typing import Iterable, Optional, Union
 
-from paramiko import DSSKey, ECDSAKey, Ed25519Key, PKey, RSAKey, sftp_client
+from paramiko import ECDSAKey, Ed25519Key, PKey, RSAKey, sftp_client
 from paramiko.transport import Transport
 
 from tentaclio import fs, protocols, urls
@@ -170,8 +170,14 @@ class SFTPClient(base_client.BaseClient["SFTPClient"]):
         with open(self.private_key_path, "r", encoding="utf-8") as head:
             key_id = head.readline()[11:][:-18]
 
-        key_types = {"DSA": DSSKey, "EC": ECDSAKey, "OPENSSH": Ed25519Key, "RSA": RSAKey}
-        key = key_types[key_id.strip()]  # type: type[PKey]
+        key_types = {"EC": ECDSAKey, "OPENSSH": Ed25519Key, "RSA": RSAKey}
+        key_type = key_types.get(key_id.strip())  # type: Optional[type[PKey]]
+        if key_type is None:
+            raise exceptions.FTPError(
+                f"Unsupported private key type '{key_id.strip()}'. "
+                "Supported types are RSA, EC and OpenSSH (Ed25519); DSA is not supported."
+            )
+        key = key_type
         private_key = key.from_private_key_file(self.private_key_path, self.private_key_password)
         return private_key
 
