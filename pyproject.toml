@@ -33,7 +33,7 @@ dependencies = [
     # SQLAlchemy
     "sqlalchemy>=1.4,<2.1",
     # SFTP
-    "paramiko>=3.4.0,<4.0.0",
+    "paramiko>=5.0.0",
     # Utils
     "pandas",
     "click",
@@ -63,7 +63,7 @@ dev = [
     "Flake8-pyproject",
     "mypy",
     "pydocstyle",
-    "types-paramiko~=3.3.0.0",
+    "types-paramiko",
     "types-pyyaml",
     "types-requests",
     "moto~=5.2.0",
@@ -73,7 +73,6 @@ dev = [
     "secretstorage",
     "pkginfo",
     "click",
-    "paramiko<4.0.0",
 ]
 docs = [
     "sphinx>=8.0",

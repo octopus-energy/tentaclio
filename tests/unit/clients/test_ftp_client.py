@@ -164,6 +164,16 @@ class TestSFTPClient:
             with pytest.raises(exceptions.FTPError):
                 client.get(io.StringIO(), file_path=path)
 
+    @pytest.mark.parametrize("header", ["DSA", "BOGUS"])
+    def test_unsupported_private_key_type(self, header, tmp_path, mocked_sftp_conn):
+        key_file = tmp_path / "key"
+        key_file.write_text(f"-----BEGIN {header} PRIVATE KEY-----\nabc\n")
+        client = ftp_client.SFTPClient(
+            "sftp://user@localhost/myfile.txt", private_key_path=str(key_file)
+        )
+        with pytest.raises(exceptions.FTPError, match="Unsupported private key type"):
+            client._get_private_key()
+
     def test_get(self, mocked_sftp_conn):
         expected = bytes("hello", "utf-8")
         FakeAttr = collections.namedtuple("FakeAttr", ["st_mode"])

@@ -10,14 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     across two systems.
   - Consider generating `CHANGELOG.txt` from per-PR fragments (e.g. `towncrier`) instead of
     hand-editing it, now that releases are tag-driven via `setuptools-scm`.
-  - Bump `paramiko` past the `<4.0.0` ceiling (currently resolves to 3.5.1; latest is 5.0.0) and
-    `types-paramiko` off `~3.3.0.0` to match. The ceiling was added to dodge a DSSKey removal in
-    paramiko 4; needs checking what else changed across 4.x/5.x before lifting it.
 
-## [Unreleased]
+## [1.7.0] - 2026-12-15
 ### Changed
+  - Require `paramiko>=5.0.0` to address GHSA-r374-rxx8-8654 / CVE-2026-44405. Loosen the
+    `types-paramiko` dev pin to match.
   - Removed separate uv install step in CircleCI as latest cimg/python:3.11 & cimg/python:3.12
     contain latest uv & pip versions
+### Removed
+  - DSA private keys are no longer supported for SFTP (`DSSKey` was removed in paramiko 4). An
+    unsupported key type now raises `FTPError` instead of `KeyError`.
+  - SFTP servers that only support SHA-1 (RSA/SHA-1 signatures, `diffie-hellman-group{1,14}-sha1`,
+    `group-exchange-sha1`) can no longer be connected to, following paramiko 5.0.
+### Security
+  - Fix GHSA-r374-rxx8-8654 / CVE-2026-44405 (paramiko allowed SHA-1 in `rsakey.py`).
 
 ## [1.6.1] - 2026-10-23
 ### Changed
