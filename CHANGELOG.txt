@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Consider generating `CHANGELOG.txt` from per-PR fragments (e.g. `towncrier`) instead of
     hand-editing it, now that releases are tag-driven via `setuptools-scm`.
 
+## [1.7.1] - 2026-12-17
+### Changed
+  - Remove the `sqlalchemy<2.1` upper bound added in 1.6.0, so `sqlalchemy>=2.1` can be installed.
+    The bound was added because SQLAlchemy 2.1 wheels were slow to appear. Every 2.1.x release now
+    has wheels (including a pure-Python one) on PyPI, and the unit tests and mypy pass on 2.1.9.
+    Note that the separate `tentaclio-postgres` package (the `postgres` extra) still pins
+    `sqlalchemy<2.1`.
+
 ## [1.7.0] - 2026-12-15
 ### Changed
   - Require `paramiko>=5.0.0` to address GHSA-r374-rxx8-8654 / CVE-2026-44405. Loosen the
