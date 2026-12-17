@@ -11,17 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Consider generating `CHANGELOG.txt` from per-PR fragments (e.g. `towncrier`) instead of
     hand-editing it, now that releases are tag-driven via `setuptools-scm`.
 
-## [1.7.1] - 2026-12-15
-### Fixed
-  - SFTP private keys are now loaded with `paramiko.PKey.from_path()`, which detects the key type.
-    OpenSSH-format RSA and ECDSA keys no longer fail with `SSHException: Invalid key`.
-
 ## [1.7.0] - 2026-12-15
 ### Changed
   - Require `paramiko>=5.0.0` to address GHSA-r374-rxx8-8654 / CVE-2026-44405. Loosen the
     `types-paramiko` dev pin to match.
   - Removed separate uv install step in CircleCI as latest cimg/python:3.11 & cimg/python:3.12
     contain latest uv & pip versions
+  - Supplying `private_key_password` for an unencrypted private key now raises
+    `TypeError: Password was given but private key is not encrypted` (from `cryptography`).
+    Previously the password was ignored. Only set a password for encrypted keys.
+### Fixed
+  - SFTP private keys are now loaded with `paramiko.PKey.from_path()`, which detects the key type.
+    OpenSSH-format RSA and ECDSA keys no longer fail with `SSHException: Invalid key`.
+    Malformed key files raise `FTPError` rather than a bare `ValueError`/`SSHException`.
 ### Removed
   - DSA private keys are no longer supported for SFTP (`DSSKey` was removed in paramiko 4). An
     unsupported key type now raises `FTPError` instead of `KeyError`.

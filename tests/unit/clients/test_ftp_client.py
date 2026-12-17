@@ -2,7 +2,6 @@ import collections
 import ftplib
 import io
 import stat
-import typing
 
 import pytest
 from cryptography.hazmat.primitives import serialization
@@ -187,7 +186,7 @@ class TestSFTPClient:
             with pytest.raises(exceptions.FTPError):
                 client.get(io.StringIO(), file_path=path)
 
-    def test_unsupported_private_key_type(self, tmp_path, mocked_sftp_conn):
+    def test_unsupported_private_key_type(self, tmp_path):
         key_file = tmp_path / "key"
         key_file.write_bytes(
             dsa.generate_private_key(key_size=2048).private_bytes(
@@ -200,10 +199,19 @@ class TestSFTPClient:
         with pytest.raises(exceptions.FTPError, match="Unsupported private key type"):
             client._get_private_key()
 
+    def test_malformed_private_key(self, tmp_path):
+        key_file = tmp_path / "key"
+        key_file.write_text("-----BEGIN BOGUS PRIVATE KEY-----\nabc\n")
+        client = ftp_client.SFTPClient(
+            "sftp://user@localhost/myfile.txt", private_key_path=str(key_file)
+        )
+        with pytest.raises(exceptions.FTPError, match="Could not load private key"):
+            client._get_private_key()
+
     @pytest.mark.parametrize("password", [None, "secret"])
     @pytest.mark.parametrize("kind,fmt,expected", KEY_CASES)
-    def test_get_private_key(self, kind, fmt, expected, password, tmp_path, mocked_sftp_conn):
-        encryption: typing.Any = (
+    def test_get_private_key(self, kind, fmt, expected, password, tmp_path):
+        encryption: serialization.KeySerializationEncryption = (
             serialization.BestAvailableEncryption(password.encode())
             if password
             else serialization.NoEncryption()
