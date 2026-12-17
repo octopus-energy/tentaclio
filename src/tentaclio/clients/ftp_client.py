@@ -7,7 +7,8 @@ import os
 import stat
 from typing import Iterable, Optional, Union
 
-from paramiko import ECDSAKey, Ed25519Key, PKey, RSAKey, sftp_client
+from paramiko import UnknownKeyType  # type: ignore[attr-defined]  # missing from stubs
+from paramiko import PKey, SSHException, sftp_client
 from paramiko.transport import Transport
 
 from tentaclio import fs, protocols, urls
@@ -167,17 +168,18 @@ class SFTPClient(base_client.BaseClient["SFTPClient"]):
         if not self.private_key_path:
             raise exceptions.FTPError("No private key path provided.")
 
-        with open(self.private_key_path, "r", encoding="utf-8") as head:
-            key_id = head.readline()[11:][:-18]
-
-        key_types = {"EC": ECDSAKey, "OPENSSH": Ed25519Key, "RSA": RSAKey}
-        key_type = key_types.get(key_id.strip())  # type: Optional[type[PKey]]
-        if key_type is None:
+        # PKey.from_path passes the password straight to cryptography, which requires bytes.
+        password = self.private_key_password.encode() if self.private_key_password else None
+        try:
+            # paramiko's annotation says str, but it hands the value straight to cryptography.
+            return PKey.from_path(self.private_key_path, password)  # type: ignore[arg-type]
+        except UnknownKeyType as exc:
             raise exceptions.FTPError(
-                f"Unsupported private key type '{key_id.strip()}'. "
-                "Supported types are RSA, EC and OpenSSH (Ed25519); DSA is not supported."
-            )
-        return key_type.from_private_key_file(self.private_key_path, self.private_key_password)
+                "Unsupported private key type. Supported types are RSA, ECDSA and Ed25519; "
+                "DSA is not supported."
+            ) from exc
+        except (ValueError, SSHException) as exc:
+            raise exceptions.FTPError(f"Could not load private key: {exc}") from exc
 
     def _authenticate(self, transport: Transport) -> None:
         if self.private_key_path:
