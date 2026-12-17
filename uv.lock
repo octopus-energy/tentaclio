@@ -2767,7 +2767,7 @@ requires-dist = [
     { name = "polars", marker = "extra == 'polars'", specifier = ">=0.16" },
     { name = "pyyaml" },
     { name = "requests" },
-    { name = "sqlalchemy", specifier = ">=1.4" },
+    { name = "sqlalchemy", specifier = ">=1.4,<=2.1.10" },
     { name = "tentaclio-athena", marker = "extra == 'athena'" },
     { name = "tentaclio-databricks", marker = "extra == 'databricks'", specifier = ">=1.0.0" },
     { name = "tentaclio-gdrive", marker = "extra == 'gdrive'" },

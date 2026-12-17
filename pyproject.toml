@@ -31,7 +31,7 @@ dependencies = [
     # HTTP
     "requests",
     # SQLAlchemy
-    "sqlalchemy>=1.4",
+    "sqlalchemy>=1.4,<=2.1.10",
     # SFTP
     "paramiko>=5.0.0",
     # Utils

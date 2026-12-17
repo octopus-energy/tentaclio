@@ -13,9 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.7.1] - 2026-12-17
 ### Changed
-  - Remove the `sqlalchemy<2.1` upper bound added in 1.6.0, so `sqlalchemy>=2.1` can be installed.
-    The bound was added because SQLAlchemy 2.1 wheels were slow to appear. Every 2.1.x release now
-    has wheels (including a pure-Python one) on PyPI, and the unit tests and mypy pass on 2.1.9.
+  - Raise the `sqlalchemy` upper bound from `<2.1` to `<=2.1.10`, so SQLAlchemy 2.1 can be
+    installed. The `<2.1` bound was added in 1.6.0 because SQLAlchemy 2.1 wheels were slow to
+    appear. Every 2.1.x release now has wheels (including a pure-Python one) on PyPI, and the
+    unit tests and mypy pass on 2.1.9 and 2.1.10. Releases after 2.1.10 have not been tested.
     Note that the separate `tentaclio-postgres` package (the `postgres` extra) still pins
     `sqlalchemy<2.1`.
 
