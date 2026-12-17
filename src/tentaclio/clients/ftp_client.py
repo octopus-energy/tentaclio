@@ -177,9 +177,7 @@ class SFTPClient(base_client.BaseClient["SFTPClient"]):
                 f"Unsupported private key type '{key_id.strip()}'. "
                 "Supported types are RSA, EC and OpenSSH (Ed25519); DSA is not supported."
             )
-        key = key_type
-        private_key = key.from_private_key_file(self.private_key_path, self.private_key_password)
-        return private_key
+        return key_type.from_private_key_file(self.private_key_path, self.private_key_password)
 
     def _authenticate(self, transport: Transport) -> None:
         if self.private_key_path:

@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.7.0] - 2026-12-15
 ### Changed
-  - Require `paramiko>=5.0.0,<6.0.0` to address GHSA-r374-rxx8-8654 / CVE-2026-44405. Loosen the
+  - Require `paramiko>=5.0.0` to address GHSA-r374-rxx8-8654 / CVE-2026-44405. Loosen the
     `types-paramiko` dev pin to match.
   - Removed separate uv install step in CircleCI as latest cimg/python:3.11 & cimg/python:3.12
     contain latest uv & pip versions

@@ -2792,7 +2792,7 @@ docs = [
 requires-dist = [
     { name = "click" },
     { name = "pandas" },
-    { name = "paramiko", specifier = ">=5.0.0,<6.0.0" },
+    { name = "paramiko", specifier = ">=5.0.0" },
     { name = "polars", marker = "extra == 'polars'", specifier = ">=0.16" },
     { name = "pyyaml" },
     { name = "requests" },
@@ -3046,14 +3046,14 @@ wheels = [
 
 [[package]]
 name = "types-paramiko"
-version = "3.3.0.2"
+version = "5.1.0.20261125"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e4/c8/240950de5b8c732c0170c027c025eb14ac17840fabaffc37e44aaaaa71bc/types-paramiko-3.3.0.2.tar.gz", hash = "sha256:4615fa0bc5b78c0f1b68b106071dc29737cb2cf53903712df72785dad5b359c3", size = 22788, upload-time = "2023-11-25T02:16:14.751Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/23/76/8d7de31daad6e5fa3f9f9d477918808b972c44a39eed6e732791bb2b7f3a/types_paramiko-5.1.0.20261125.tar.gz", hash = "sha256:14ef84268446191dcbae130389fc8a1cd00fa13ec1c284e7a4d16ce7f18e7ec8", size = 29071, upload-time = "2026-11-25T10:37:57.975Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b3/92/d7075c57d125bd20349ec74b46ab87099e30d096264a146a4cdc545c5b91/types_paramiko-3.3.0.2-py3-none-any.whl", hash = "sha256:18fe96e6ef78ca04b2ac2a111f9404409b31a1d28bb2f5dca1a1afd62b8351a9", size = 33541, upload-time = "2023-11-25T02:16:12.961Z" },
+    { url = "https://files.pythonhosted.org/packages/72/17/0109216c7b7004c4d3e98badc884ea7b4ec5290bae76e912b7ff280a1534/types_paramiko-5.1.0.20261125-py3-none-any.whl", hash = "sha256:656def1a294b14046d99ede4612c3c352f72f7b73049c8a055827202db3b6dae", size = 37860, upload-time = "2026-11-25T10:37:57.111Z" },
 ]
 
 [[package]]
